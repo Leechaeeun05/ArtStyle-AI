@@ -1,0 +1,46 @@
+# ConvNeXt-XL (ImageNet-22K → 384x384) WikiArt 파인튜닝
+# timm: convnext_xlarge.fb_in22k_ft_in1k_384 (350M params, 179G FLOPs @384)
+# python training/finetune_convnext_wikiart.py --config training/config_convnext_xl_384.yaml
+
+data:
+  root_dir: D:/dl_project_data/wikiart
+  label_column: genre
+  metadata_csv: classes.csv
+  images_subdir: ""
+  image_size: 384
+  min_samples_per_class: 50
+  val_ratio: 0.15
+  test_ratio: 0.05
+  random_seed: 42
+
+training:
+  batch_size: 8
+  gradient_accumulation_steps: 4
+  num_workers: 4
+  epochs: 8
+  learning_rate: 0.00005
+  weight_decay: 0.05
+  label_smoothing: 0.1
+  use_weighted_sampler: true
+  use_class_weights: true
+  early_stopping_patience: 3
+  amp: true
+
+augmentation:
+  horizontal_flip: 0.5
+  color_jitter:
+    brightness: 0.15
+    contrast: 0.15
+    saturation: 0.1
+    hue: 0.02
+  random_rotation: 3
+
+output:
+  dir: models/convnext_xl_384_wikiart_style
+  save_best_only: true
+
+model:
+  backend: timm
+  name: convnext_xlarge.fb_in22k_ft_in1k_384
+  pretrained: true
+  dropout: 0.2

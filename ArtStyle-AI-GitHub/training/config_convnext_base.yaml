@@ -1,0 +1,43 @@
+# WikiArt ConvNeXt-Base 파인튜닝 설정
+# python training/finetune_convnext_wikiart.py --config training/config_convnext_base.yaml
+
+data:
+  root_dir: D:/dl_project_data/wikiart
+  label_column: genre
+  metadata_csv: classes.csv
+  images_subdir: ""
+  image_size: 224
+  min_samples_per_class: 50
+  val_ratio: 0.15
+  test_ratio: 0.05
+  random_seed: 42
+
+training:
+  batch_size: 48
+  num_workers: 4
+  epochs: 12
+  learning_rate: 0.0002
+  weight_decay: 0.05
+  label_smoothing: 0.1
+  use_weighted_sampler: true
+  use_class_weights: true
+  early_stopping_patience: 4
+  amp: true
+
+augmentation:
+  horizontal_flip: 0.5
+  color_jitter:
+    brightness: 0.2
+    contrast: 0.2
+    saturation: 0.15
+    hue: 0.03
+  random_rotation: 5
+
+output:
+  dir: models/convnext_base_wikiart_style
+  save_best_only: true
+
+model:
+  name: convnext_base
+  pretrained: true
+  dropout: 0.3

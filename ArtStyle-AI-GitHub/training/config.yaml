@@ -1,0 +1,51 @@
+# WikiArt ConvNeXt-Tiny 파인튜닝 설정
+# 데이터 다운로드 후 data/wikiart/ 아래에 배치하고 실행하세요.
+# python training/finetune_convnext_wikiart.py
+
+data:
+  # Kaggle steubk/wikiart (C: 공간 부족 시 D: 드라이브 사용)
+  root_dir: D:/dl_project_data/wikiart
+  # steubk/wikiart classes.csv: genre 컬럼에 화풍(기법) 리스트가 들어 있음
+  label_column: genre
+  # classes.csv 파일명 (없으면 style_train.csv 등 자동 탐색)
+  metadata_csv: classes.csv
+  # 이미지가 들어 있는 하위 폴더 (루트에 style 폴더가 있으면 빈 문자열)
+  images_subdir: ""
+  image_size: 224
+  # 클래스당 최소 샘플 수 (희귀 클래스 제외, WikiArt long-tail 대응)
+  min_samples_per_class: 50
+  val_ratio: 0.15
+  test_ratio: 0.05
+  random_seed: 42
+
+training:
+  batch_size: 128
+  num_workers: 4
+  epochs: 15
+  learning_rate: 0.0003
+  weight_decay: 0.05
+  label_smoothing: 0.1
+  # long-tail: WeightedRandomSampler 사용
+  use_weighted_sampler: true
+  # 클래스 가중치를 CrossEntropy에 적용
+  use_class_weights: true
+  early_stopping_patience: 4
+  amp: true
+
+augmentation:
+  horizontal_flip: 0.5
+  color_jitter:
+    brightness: 0.2
+    contrast: 0.2
+    saturation: 0.15
+    hue: 0.03
+  random_rotation: 5
+
+output:
+  dir: models/convnext_tiny_wikiart_style
+  save_best_only: true
+
+model:
+  name: convnext_tiny
+  pretrained: true
+  dropout: 0.3

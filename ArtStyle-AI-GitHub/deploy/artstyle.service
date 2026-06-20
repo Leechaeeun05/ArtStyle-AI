@@ -1,0 +1,16 @@
+[Unit]
+Description=ArtStyle AI (Gunicorn)
+After=network.target
+
+[Service]
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/home/ubuntu/dl_project
+EnvironmentFile=/home/ubuntu/dl_project/.env
+Environment=PATH=/home/ubuntu/dl_project/venv/bin
+ExecStart=/home/ubuntu/dl_project/venv/bin/gunicorn config.wsgi:application --bind 127.0.0.1:8000 --workers 1 --threads 2 --timeout 180
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

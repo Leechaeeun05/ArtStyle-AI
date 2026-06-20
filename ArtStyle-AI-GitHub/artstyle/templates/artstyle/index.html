@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ArtStyle AI — 회화 기법 분석</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'artstyle/css/style.css' %}">
+</head>
+<body>
+  <div class="page">
+    <header class="header">
+      <div class="brand">
+        <span class="brand-mark">◈</span>
+        <div>
+          <h1>ArtStyle AI</h1>
+          <p>ConvNeXt · WikiArt · GPT 설명</p>
+        </div>
+      </div>
+      <div class="status-badge {% if model_ready %}ready{% else %}pending{% endif %}" id="modelStatus">
+        {% if model_ready %}모델 준비됨{% else %}모델 대기 중{% endif %}
+      </div>
+    </header>
+
+    {% if not model_ready %}
+    <div class="alert">
+      {{ model_message|default:"파인튜닝 모델이 아직 없습니다. WikiArt 데이터를 넣은 뒤 training/finetune_convnext_wikiart.py 를 실행하세요." }}
+    </div>
+    {% endif %}
+
+    <main class="layout">
+      <section class="panel upload-panel">
+        <h2>이미지 업로드</h2>
+        <div class="dropzone" id="dropzone">
+          <input type="file" id="fileInput" accept="image/*" hidden>
+          <div class="dropzone-inner" id="dropzoneInner">
+            <div class="drop-icon">🖼</div>
+            <p>그림을 드래그하거나 클릭하여 선택</p>
+            <span>JPG, PNG, WEBP · 최대 10MB</span>
+          </div>
+          <img id="previewImage" class="preview hidden" alt="업로드 미리보기">
+        </div>
+        <button type="button" class="btn primary" id="analyzeBtn" {% if not model_ready %}disabled{% endif %}>
+          기법 분석하기
+        </button>
+      </section>
+
+      <section class="panel result-panel">
+        <h2>분석 결과</h2>
+        <div id="resultPlaceholder" class="placeholder">
+          <p>이미지를 업로드하고 분석 버튼을 누르면<br>예측된 회화 기법과 GPT 설명이 표시됩니다.</p>
+        </div>
+
+        <div id="resultContent" class="result hidden">
+          <div class="prediction-card">
+            <span class="label">예측 기법</span>
+            <h3 id="styleKo">—</h3>
+            <p class="style-en" id="styleEn"></p>
+            <div class="confidence-bar">
+              <div class="confidence-fill" id="confidenceFill"></div>
+            </div>
+            <p class="confidence-text"><span id="confidenceValue">0</span>% 신뢰도</p>
+          </div>
+
+          <div class="topk-card">
+            <h4>상위 후보</h4>
+            <ul id="topKList"></ul>
+          </div>
+
+          <div class="explanation-card">
+            <div class="explanation-header">
+              <h4>GPT 기법 설명</h4>
+              <span class="gpt-badge" id="gptBadge">GPT</span>
+            </div>
+            <div class="explanation-body" id="explanation"></div>
+          </div>
+        </div>
+
+        <div id="errorBox" class="error hidden"></div>
+        <div id="loading" class="loading hidden">
+          <div class="spinner"></div>
+          <p>ConvNeXt로 분석하고 GPT 설명을 생성하는 중…</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>WikiArt 스타일 분류 · OpenAI GPT API</p>
+    </footer>
+  </div>
+
+  <script src="{% static 'artstyle/js/main.js' %}"></script>
+</body>
+</html>
